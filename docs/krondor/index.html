@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ベトレイアル・アット・クロンドール 日本語化パッチ — ベトレイアル シリーズ 日本語化プロジェクト</title>
+<meta name="description" content="ベトレイアル・アット・クロンドール（Betrayal at Krondor）を日本語で遊べるようにする、非公式のファンメイドパッチ。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ベトレイアル・アット・クロンドール 日本語化パッチ — ベトレイアル シリーズ 日本語化プロジェクト">
+<meta property="og:description" content="ベトレイアル・アット・クロンドール（Betrayal at Krondor）を日本語で遊べるようにする、非公式のファンメイドパッチ。">
+<meta property="og:url" content="https://higesho.github.io/betrayal-ja/krondor/">
+<meta property="og:image" content="https://higesho.github.io/betrayal-ja/krondor/img/title.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="jpn" id="jpn"><div class="jpn-band"><a class="jpn-home" href="https://higesho.github.io/ja/">日本語化プロジェクト</a></div></header>
+<script src="https://higesho.github.io/ja/nav.js"></script>
+<main class="band">
+<section class="hero">
+<p class="sub">Betrayal at Krondor</p>
+<h1>ベトレイアル・アット・クロンドール 日本語化パッチ</h1>
+<p class="tag">Steam 版「Betrayal Collection」に入っている「Betrayal at Krondor」を日本語で遊べるようにする、非公式のファンメイドパッチです。
+地の文と会話、メニュー、品物・呪文の名前と説明、地図の地名、宝箱の謎かけ、章の扉と本の頁まで、ゲームの中の文章を日本語にしています。
+ゲームのフォルダにファイルを一つ置くだけで日本語になり、消せば英語に戻ります。</p>
+<p><a class="dl" href="https://github.com/higesho/betrayal-ja/releases/tag/krondor-v1.0">ダウンロード（GitHub）</a></p>
+</section>
+
+<div class="text">
+<h2>どんなゲーム？</h2>
+<p>ベトレイアル・アット・クロンドールは、1993年に Dynamix が開発し、Sierra On-Line が発売したロールプレイングゲームです。レイモンド・E・フィーストの小説「リフトウォー・サーガ」の世界ミドケミアを舞台にしています。</p>
+<p>闇の民モレデルの族長ゴラスは、同胞を戦争へ駆り立てるデレカーンを止めるため、敵である人間の王国へ向かいます。護送する従士ロックリアと若い魔術師オーウィンは、暗殺団ナイトホークに追われながら、アルサ王子のいるクロンドールを目指します。</p>
+<p>物語は九つの章に分かれ、章ごとに仲間が入れ替わります。広い土地を自由に歩き、街道の村や宿で話を聞き、謎かけの文字錠が付いた箱を開け、マス目の上で戦います。使った技能が伸びていく育ち方と、小説のような文章が特徴です。</p>
+</div>
+
+<h2>画面</h2>
+<div class="shots">
+  <figure><img src="img/title.png" alt="タイトルの画面" loading="lazy"><figcaption>タイトル</figcaption></figure>
+  <figure><img src="img/field.png" alt="街道の宿の画面" loading="lazy"><figcaption>街道の宿</figcaption></figure>
+  <figure><img src="img/gorath.png" alt="ゴラスの画面" loading="lazy"><figcaption>ゴラス</figcaption></figure>
+  <figure><img src="img/arutha.png" alt="アルサ王子たちの画面" loading="lazy"><figcaption>アルサ王子たち</figcaption></figure>
+  <figure><img src="img/battle.png" alt="戦闘の画面" loading="lazy"><figcaption>戦闘</figcaption></figure>
+  <figure><img src="img/box.png" alt="謎かけの文字錠の画面" loading="lazy"><figcaption>謎かけの文字錠</figcaption></figure>
+  <figure><img src="img/inn.png" alt="宿の画面" loading="lazy"><figcaption>宿</figcaption></figure>
+</div>
+
+<div class="text">
+<h2>入れ方</h2>
+<ol>
+<li>ダウンロードした <code>BetrayalKrondor_JP.zip</code> を展開します。</li>
+<li>中の <code>winmm.dll</code> を、ゲームのフォルダの中の <code>Betrayal at Krondor\DOSBOX</code> フォルダ（<code>DOSBox.exe</code> があるフォルダ）にコピーします。Steam のライブラリで Betrayal Collection を右クリックし、「管理」→「ローカルファイルを閲覧」を選ぶと、ゲームのフォルダが開きます。</li>
+<li>いつもどおり Steam から起動し、Betrayal at Krondor を選びます。</li>
+</ol>
+
+<h2>外し方</h2>
+<p><code>DOSBOX</code> フォルダに置いた <code>winmm.dll</code> を消します。英語に戻ります。ゲームのファイルは書き換えません（日本語にしたデータは <code>%LOCALAPPDATA%\Krondor_JP</code> に作ります。消してもかまいません）。</p>
+
+<h2>遊ぶときの注意</h2>
+<ul>
+<li>セーブデータは英語版と共通です。日本語で遊んでいる間に付いたセーブの名前は、英語に戻すと文字化けして見えますが、そのまま読み込めます。</li>
+<li>宝箱の文字錠の答えは、英語のつづりで合わせます。謎かけの下に、英語の候補と意味をいくつか並べています。</li>
+<li>キーの割り当ては英語版と同じです。メニューの項目の後ろの英字が、その項目のキーです。</li>
+<li>マウスのカーソルのすぐ下の字は、少し欠けて見えます。カーソルを動かすと元に戻ります。</li>
+<li>エンディングの制作者の名前などは、英字のままです。</li>
+<li>対応しているのは Steam 版の「Betrayal Collection」です。ゲームに付属の DOSBox のほか、公式の DOSBox 0.74-3 でも使えます。DOSBox-X、DOSBox Staging などでは日本語になりません。</li>
+</ul>
+
+<h2>更新の記録</h2>
+<ul>
+<li>v1.0（2026-12-23）: 最初の公開。</li>
+</ul>
+
+<h2>ご意見・誤訳の報告</h2>
+<p>誤訳や不自然な訳に気づいたら、<a href="https://github.com/higesho/betrayal-ja/issues">GitHub の Issues</a> で教えてください。</p>
+
+<h2>クレジット</h2>
+<ul>
+<li>このパッチの使用は自己責任でお願いします。</li>
+<li>文字の表示には、東雲フォント 14 ドット（パブリックドメイン）と、美咲フォント（Copyright(C) 2002-2021 Num Kadoma）を使っています。画像の文字には、Corporate Yawamin（SIL Open Font License 1.1）も使っています。</li>
+<li>配布物に原作のプログラムやデータは入っていません。</li>
+</ul>
+</div>
+</main>
+<footer class="foot"><div class="band">
+  <p>非公式のファン翻訳です。開発元・販売元とは関係ありません。</p>
+  <p>Betrayal at Krondor・Betrayal in Antara の権利は原作の権利者にあります。ゲームの画像・文章の権利は原作の権利者にあります。</p>
+</div></footer>
+</body>
+</html>
