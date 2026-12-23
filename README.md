@@ -13,7 +13,7 @@ Steam で販売されている「Betrayal Collection」と「Return to Krondor�
 |---|---|---|
 | [ベトレイアル・アット・クロンドール](https://higesho.github.io/betrayal-ja/krondor/)（Betrayal at Krondor） | 公開中 | [BetrayalKrondor_JP.zip](https://github.com/higesho/betrayal-ja/releases/tag/krondor-v1.0) |
 | [ベトレイアル・イン・アンタラ](https://higesho.github.io/betrayal-ja/antara/)（Betrayal in Antara） | 公開中 | [BetrayalAntara_JP.zip](https://github.com/higesho/betrayal-ja/releases/tag/antara-v1.0) |
-| [リターン・トゥ・クロンドール](https://higesho.github.io/returntokrondor-ja/)（Return to Krondor） | 公開中 | [ReturnToKrondor_JP.zip](https://github.com/higesho/returntokrondor-ja/releases/tag/returntokrondor-v1.0) |
+| [リターン・トゥ・クロンドール](https://higesho.github.io/returntokrondor-ja/)（Return to Krondor） | 公開中 | [ReturnToKrondor_JP.zip](https://github.com/higesho/returntokrondor-ja/releases/tag/returntokrondor-v1.0.1) |
 
 入れ方と外し方は、サイトをご覧ください。
 パッチは、ゲームのファイルを書き換えません。配布物には原作のプログラムやデータは入っていません。
