@@ -149,6 +149,17 @@ static DWORD WINAPI dump_thread(LPVOID p)
             wsprintfA(ob, "%s\\mem.bin", g_dir);
             if ((f = fopen(ob, "wb")) != NULL) { fwrite(buf, 1, 0x110000, f); fclose(f); }
             free(buf);
+            wsprintfA(ob, "%s\\ring.txt", g_dir);
+            if ((f = fopen(ob, "w")) != NULL) {
+                uint32_t q; int z;
+                for (q = g_nring > 256 ? g_nring - 256 : 0; q < g_nring; q++) {
+                    ring_t *r = &g_ring[q & 255];
+                    fprintf(f, "%u k%d %04x:%04x sp %04x bp %04x |", q, r->k, r->cs, r->ip, r->sp, r->bp);
+                    for (z = 0; z < 6; z++) fprintf(f, " %04x", r->a[z]);
+                    fprintf(f, "\n");
+                }
+                fclose(f);
+            }
             wsprintfA(ob, "%s\\mem.txt", g_dir);
             if ((f = fopen(ob, "w")) != NULL) {
                 fprintf(f, "cs %05x ip %04x ds %05x ss %05x es %05x sp %04x\n", PHYS_CS, R_IP, PHYS_DS, PHYS_SS, PHYS_ES, R_SP);

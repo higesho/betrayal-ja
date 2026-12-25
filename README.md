@@ -11,7 +11,7 @@ Steam で販売されている「Betrayal Collection」と「Return to Krondor�
 
 | 作品 | 状態 | ダウンロード |
 |---|---|---|
-| [ベトレイアル・アット・クロンドール](https://higesho.github.io/betrayal-ja/krondor/)（Betrayal at Krondor） | 公開中 | [BetrayalKrondor_JP.zip](https://github.com/higesho/betrayal-ja/releases/tag/krondor-v1.0) |
+| [ベトレイアル・アット・クロンドール](https://higesho.github.io/betrayal-ja/krondor/)（Betrayal at Krondor） | 公開中 | [BetrayalKrondor_JP.zip](https://github.com/higesho/betrayal-ja/releases/tag/krondor-v1.1) |
 | [ベトレイアル・イン・アンタラ](https://higesho.github.io/betrayal-ja/antara/)（Betrayal in Antara） | 公開中 | [BetrayalAntara_JP.zip](https://github.com/higesho/betrayal-ja/releases/tag/antara-v1.0) |
 | [リターン・トゥ・クロンドール](https://higesho.github.io/returntokrondor-ja/)（Return to Krondor） | 公開中 | [ReturnToKrondor_JP.zip](https://github.com/higesho/returntokrondor-ja/releases/tag/returntokrondor-v1.0.1) |
 

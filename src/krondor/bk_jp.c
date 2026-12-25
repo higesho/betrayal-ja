@@ -99,7 +99,7 @@ static int load_blob(HMODULE self)
     g_blob = (const uint8_t*)LockResource(LoadResource(self, r));
     g_blob_len = SizeofResource(self, r);
     if (!g_blob || g_blob_len < 8 || memcmp(g_blob, "BKJ1", 4)) return 0;
-    g_blob_crc = crc32(g_blob, g_blob_len) ^ 0x1u;    /* 末尾の数 = DLL のコードの版（写しを作り直させたいときに変える） */
+    g_blob_crc = crc32(g_blob, g_blob_len) ^ 0x2u;    /* 末尾の数 = DLL のコードの版（写しを作り直させたいときに変える） */
     ns = *(const uint32_t*)(g_blob + 4);
     p = g_blob + 8; end = g_blob + g_blob_len;
     g_code2g = (uint16_t*)calloc(65536, 2);
@@ -146,7 +146,7 @@ static int glyph_of(uint8_t a, uint8_t b)
 /* ------------------------------------------------------------ コールバック
  * 関数の入口の 4 バイトを差し替える。IP は 4 バイトの後ろを指しているので、入口 = IP - 4。
  * 関数の中の位置（戻りの retf など）は、差し込むときに型で確かめた差で表す */
-enum { CB_CHAR, CB_WIDTHS, CB_CW, CB_STR, CB_WRAP, CB_BRK, CB_NAME, CB_N };
+enum { CB_CHAR, CB_WIDTHS, CB_CW, CB_STR, CB_WRAP, CB_BRK, CB_NAME, CB_ASK, CB_N };
 #define D_CHAR_LCALL 0x1d3          /* 1 文字の描画: 速い描画の lcall */
 #define D_CHAR_SLOWRET 0x1ea        /*               遅い描画から戻る所 */
 #define D_CHAR_RET 0x200
@@ -231,10 +231,27 @@ static void drawn_char(int kind, int x, int y, uint32_t code)
 #define drawn_char(k, x, y, c) ((void)0)
 #endif
 
+#ifdef BK_TEST
+/* 試験用: 直近のコールバックの記録（mem.req で ring.txt に書く） */
+typedef struct { uint8_t k; uint16_t cs, ip, sp, bp, a[6]; } ring_t;
+static ring_t g_ring[256];
+static uint32_t g_nring;
+static void ring_add(int k)
+{
+    ring_t *r = &g_ring[g_nring++ & 255];
+    int i;
+    r->k = (uint8_t)k; r->cs = (uint16_t)(PHYS_CS >> 4); r->ip = (uint16_t)R_IP; r->sp = R_SP; r->bp = R_BP;
+    for (i = 0; i < 6; i++) r->a[i] = rw(PHYS_SS + (uint16_t)(R_SP + 2 * i));
+}
+#else
+#define ring_add(k) ((void)0)
+#endif
+
 static uint8_t g_lead, g_style;
 /* 1 文字の描画 far (字, x, y)。戻り AX = 送り */
 static uint32_t __cdecl cb_char(void)
 {
+    int rg_ = (ring_add(CB_CHAR), 0);
     uint16_t fn = (uint16_t)(R_IP - 4), sp = R_SP, buf, ss_v;
     uint32_t ss = PHYS_SS, ds = PHYS_DS;
     uint8_t c = rb(ss + (uint16_t)(sp + 4)), st;
@@ -305,6 +322,7 @@ static uint32_t __cdecl cb_char(void)
 /* 文字列の幅 far (off, seg) */
 static uint32_t __cdecl cb_widths(void)
 {
+    int rg_ = (ring_add(CB_WIDTHS), 0);
     uint16_t fn = (uint16_t)(R_IP - 4), sp = R_SP;
     uint16_t off = rw(PHYS_SS + (uint16_t)(sp + 4)), seg = rw(PHYS_SS + (uint16_t)(sp + 6));
     uint32_t b = (uint32_t)seg << 4;
@@ -328,6 +346,7 @@ static uint32_t __cdecl cb_widths(void)
 /* 1 文字の幅と高さ far (字, &幅, &高さ)。戻り 1 = 字がある */
 static uint32_t __cdecl cb_cw(void)
 {
+    int rg_ = (ring_add(CB_CW), 0);
     uint16_t fn = (uint16_t)(R_IP - 4), sp = R_SP;
     uint32_t ss = PHYS_SS, ds = PHYS_DS;
     uint8_t c = rb(ss + (uint16_t)(sp + 4));
@@ -347,6 +366,7 @@ static uint32_t __cdecl cb_cw(void)
 /* 文字列の描画 far (off, seg, x, y) の入口: 一行の名前だけの文字列は日本語名に差し替える（セーブデータの中の名前は英語のまま） */
 static uint32_t __cdecl cb_str(void)
 {
+    int rg_ = (ring_add(CB_STR), 0);
     uint16_t sp = R_SP;
     uint32_t ss = PHYS_SS;
     uint16_t off = rw(ss + (uint16_t)(sp + 4)), seg = rw(ss + (uint16_t)(sp + 6)), at = (uint16_t)(R_IP - 4 + g_widths_fn + NAMEBUF);
@@ -406,6 +426,7 @@ static int jp_breakable(uint32_t a)
 /* 会話の折り返し far (off, seg, 幅, 表 near, 最大行数)。表 = [始め, 終わり] x 行、最後に FFFF FFFF。戻り = 行数 */
 static uint32_t __cdecl cb_wrap(void)
 {
+    int rg_ = (ring_add(CB_WRAP), 0);
     uint16_t fn = (uint16_t)(R_IP - 4), sp = R_SP;
     uint32_t ss = PHYS_SS, ds = PHYS_DS;
     uint16_t off = rw(ss + (uint16_t)(sp + 4)), seg = rw(ss + (uint16_t)(sp + 6)), tab = rw(ss + (uint16_t)(sp + 10));
@@ -448,6 +469,7 @@ static uint32_t __cdecl cb_wrap(void)
 /* 本の折り返し: この字は「後ろで切れる字」か。呼び出し側の枠 [bp-4] に今の字の far ptr がある */
 static uint32_t __cdecl cb_brk(void)
 {
+    int rg_ = (ring_add(CB_BRK), 0);
     static int last;
     uint16_t fn = (uint16_t)(R_IP - 4), sp = R_SP, ret = rw(PHYS_SS + sp);
     uint8_t c = rb(PHYS_SS + (uint16_t)(sp + 4));
@@ -466,6 +488,7 @@ static uint32_t __cdecl cb_brk(void)
 /* 会話の @n に名前を写す所（ds:si = 名前）: push ds; push si; mov ax,[行き先] */
 static uint32_t __cdecl cb_name(void)
 {
+    int rg_ = (ring_add(CB_NAME), 0);
     uint16_t fn = (uint16_t)(R_IP - 4), si = R_SI, at = (uint16_t)(R_BP - 0x42);
     uint32_t ds = PHYS_DS;
     int n, i, k;
@@ -483,6 +506,31 @@ static uint32_t __cdecl cb_name(void)
     push16(R_SI);
     SET16(0, rw(ds + v_dest));
     SET16(8, fn + 5);
+    return 0;
+}
+
+/* 質疑応答の見出し「(名前)が尋ねた:」を作る所: push word [bp+0Ah]（名前）; lea ax,[bp-52h]; push ax。
+ * 名前の写し元を、同じ枠の空いている後ろの方に置いた日本語名に替える */
+static uint32_t __cdecl cb_ask(void)
+{
+    uint16_t src = rw(PHYS_SS + (uint16_t)(R_BP + 0x0a)), at = (uint16_t)(R_BP - 0x22), fn = (uint16_t)(R_IP - 4);
+    uint32_t ds = PHYS_DS, ss = PHYS_SS;
+    int n, i, k;
+    ring_add(CB_ASK);
+    for (n = 0; n < 12 && rb(ds + (uint16_t)(src + n)); n++) {}
+    for (i = 0; i < 6 && i < g_nname; i++) {
+        if (g_name[i].nen != n || g_name[i].nja > 0x1e) continue;
+        for (k = 0; k < n; k++) if (rb(ds + (uint16_t)(src + k)) != g_name[i].en[k]) break;
+        if (k < n) continue;
+        for (k = 0; k < g_name[i].nja; k++) wb(ss + (uint16_t)(at + k), g_name[i].ja[k]);
+        wb(ss + (uint16_t)(at + k), 0);
+        src = at;
+        break;
+    }
+    push16(src);
+    push16((uint16_t)(R_BP - 0x52));
+    SET16(0, R_BP - 0x52);
+    SET16(8, fn + 7);
     return 0;
 }
 
@@ -505,7 +553,7 @@ static int pick_callbacks(void)
 static int install_callbacks(void)
 {
     uint32_t *tab = (uint32_t*)A_CB_HANDLERS;
-    static const void *fn[CB_N] = {cb_char, cb_widths, cb_cw, cb_str, cb_wrap, cb_brk, cb_name};
+    static const void *fn[CB_N] = {cb_char, cb_widths, cb_cw, cb_str, cb_wrap, cb_brk, cb_name, cb_ask};
     int i;
     if (!pick_callbacks()) return 0;
     for (i = 0; i < CB_N; i++) tab[g_cb_base + i] = (uint32_t)(uintptr_t)fn[i];
@@ -539,10 +587,11 @@ static int patch_krondor(uint8_t *b, uint32_t n)
     PAT(P_WRAP[]) = {0x55,0x8b,0xec,0x83,0xec,0x0a,0x56,0x57,0x33,0xff,0xc7,0x46,0xfa,0x00,0x00,0xe9,0x89,0x01,0x8b,0xf7};
     PAT(P_BRK[]) = {0x55,0x8b,0xec,0x8a,0x46,0x06,0x3c,0x2d,0x74,0x0c,0x3c,0x2e,0x74,0x08,0x3c,0x0a,0x74,0x04,0x3c,0x0d};
     PAT(P_NAME[]) = {0x1e,0x56,0xa1,-1,-1,0x03,0x46,0xf6,0xff,0x36,-1,-1,0x50,0x9a};
-    int a, sl, w, c, s, r, k, m, i;
+    PAT(P_ASK[]) = {0xff,0x76,0x0a,0x8d,0x46,0xae,0x50,0x9a,-1,-1,-1,-1,0x83,0xc4,0x04,0x68,-1,-1,0x8d,0x46,0xae,0x50,0x9a};
+    int a, sl, w, c, s, r, k, m, i, q;
     uint8_t *p;
     if (n < 0x40000 || b[0] != 'M' || b[1] != 'Z' || !pick_callbacks()) return 0;
-    a = FIND(P_CHAR); sl = FIND(P_SLOW); w = FIND(P_WIDTHS); c = FIND(P_CW); s = FIND(P_STR); r = FIND(P_WRAP); k = FIND(P_BRK); m = FIND(P_NAME);
+    a = FIND(P_CHAR); sl = FIND(P_SLOW); w = FIND(P_WIDTHS); c = FIND(P_CW); s = FIND(P_STR); r = FIND(P_WRAP); k = FIND(P_BRK); m = FIND(P_NAME); q = FIND(P_ASK);
     dbg("krondor: %x %x %x %x %x %x %x %x\n", a, sl, w, c, s, r, k, m);
     if (a < 0 || sl < 0 || w < 0 || c < 0 || s < 0 || r < 0 || k < 0 || m < 0) return 0;
     if (sl - a != D_CHAR_SLOW || b[sl + D_SLOW_GO] != 0x3b || b[sl + D_SLOW_GO + 1] != 0x3e || b[a + D_CHAR_LCALL] != 0xff || b[a + D_CHAR_LCALL + 1] != 0x1e ||
@@ -555,6 +604,7 @@ static int patch_krondor(uint8_t *b, uint32_t n)
     dbg("vars first %x h %x w %x style %x c3 %x fmt %x wt %x pos %x color %x count %x tab %x dest %x\n", v_first, v_h, v_w, v_style, v_c3, v_fmt, v_wt, v_pos, v_color, v_count, v_tab, v_dest);
     put_cb(b + a, CB_CHAR); put_cb(b + w, CB_WIDTHS); put_cb(b + c, CB_CW); put_cb(b + s, CB_STR);
     put_cb(b + r, CB_WRAP); put_cb(b + k, CB_BRK); put_cb(b + m, CB_NAME);
+    if (q >= 0) put_cb(b + q, CB_ASK);      /* 見つからなくても名前が英語になるだけ */
     /* 一行の日本語名を、使わなくなった関数の本体に置く */
     p = b + w + NAMEBUF;
     for (i = 0; i < 6 && i < g_nname; i++) {
